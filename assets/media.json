@@ -1,0 +1,14 @@
+{
+  "_note": "Set a file to true once it is uploaded to assets/. Missing files stay hidden without a 404.",
+  "battle.mp4": true,
+  "gun-section.jpg": true,
+  "plumbing.jpg": true,
+  "firing-cycle.mp4": true,
+  "gun-closeup.jpg": true,
+  "gun-assembled.jpg": true,
+  "battle-hero.jpg": true,
+  "broadside.jpg": true,
+  "return-fire.jpg": true,
+  "stern-chase.jpg": true,
+  "pond-wide.jpg": true
+}

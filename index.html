@@ -2,93 +2,544 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UIiVg22PC4ABTdJ22WSTrliOLGvfsog+qnGKL+MGxbk='; style-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
-<title>USS Constitution 1:45 · RC broadside model</title>
-<meta name="description" content="A 1:45 radio-controlled USS Constitution with 30 self-reloading CO2 cannons, hidden propellers and simulated handling. Scroll to take it apart.">
-<meta property="og:title" content="USS Constitution 1:45 · RC broadside model">
-<meta property="og:description" content="Scroll to take the ship apart, then watch it fight.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UIiVg22PC4ABTdJ22WSTrliOLGvfsog+qnGKL+MGxbk='; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>USS Constitution 1:45 · An RC broadside frigate, taken apart</title>
+<meta name="description" content="A 1:45 radio-controlled USS Constitution with thirty self-reloading CO2 guns, hidden twin propellers and a simulated hull. Scroll to take it apart, then watch it fight.">
+<meta name="theme-color" content="#07131c">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://ship.kportal.net/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ship.kportal.net/">
+<meta property="og:title" content="USS Constitution 1:45 · An RC broadside frigate, taken apart">
+<meta property="og:description" content="Thirty self-reloading CO2 guns, hidden propellers and a simulated hull. Scroll to take it apart.">
 <meta property="og:image" content="https://ship.kportal.net/assets/battle.jpg">
+<meta property="og:image:alt" content="The 1:45 USS Constitution model under way, firing a broadside">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/ship.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<link rel="modulepreload" href="vendor/three/build/three.module.js">
+<link rel="modulepreload" href="vendor/three/build/three.core.js">
 <link rel="stylesheet" href="styles.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="module" src="ui.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<canvas id="stage" aria-label="3D model of the USS Constitution that comes apart as you scroll"></canvas>
-<div id="labels" aria-hidden="true"></div>
-<div id="loader"><span>Rigging the ship</span><b id="loadpct">0%</b></div>
+<a class="skip" href="#content">Skip to content</a>
 
-<header class="intro panel-wide">
-  <p class="kicker">Old Ironsides · 1:45 scale · RC</p>
-  <h1>USS Constitution</h1>
-  <p class="lede">A 1.4 m radio-controlled frigate with 30 self-reloading CO2 cannons, hidden twin propellers and a buoyancy-and-handling simulation behind every move. Scroll to take it apart.</p>
-  <p class="cue">Scroll ↓</p>
+<canvas id="stage" aria-hidden="true"></canvas>
+<svg id="leaders" aria-hidden="true"></svg>
+<div id="labels" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-inner">
+    <svg class="loader-ship" viewBox="0 0 240 90" aria-hidden="true">
+      <path d="M14 62 L226 62 L214 76 Q120 84 30 76 Z" />
+      <path d="M60 62 V10 M120 62 V4 M178 62 V14 M44 22 H76 M100 16 H140 M162 26 H194 M40 40 H80 M96 34 H144 M158 42 H198" />
+    </svg>
+    <p class="loader-title">Laying the keel</p>
+    <div class="loader-bar"><i id="loadbar"></i></div>
+    <p class="loader-pct"><span id="loadpct">0</span>%</p>
+  </div>
+</div>
+
+<nav class="topbar" aria-label="Sections">
+  <a class="brand" href="#top"><span class="brand-mark">★</span> Constitution <em>1:45</em></a>
+  <ul>
+    <li><a href="#scrolly">Anatomy</a></li>
+    <li><a href="#engineering">Engineering</a></li>
+    <li><a href="#trials">Sea trials</a></li>
+    <li><a href="#numbers">Numbers</a></li>
+    <li><a href="#renders">Renders</a></li>
+  </ul>
+  <button type="button" class="btn btn-ghost" id="exploreBtn" disabled>Explore in 3D</button>
+</nav>
+
+<ol class="rail" id="rail" aria-label="Chapters">
+  <li><a href="#ch0" data-ch="0"><span>The whole ship</span></a></li>
+  <li><a href="#ch1" data-ch="1"><span>Strike the rig</span></a></li>
+  <li><a href="#ch2" data-ch="2"><span>Lift the spar deck</span></a></li>
+  <li><a href="#ch3" data-ch="3"><span>Open the hull</span></a></li>
+  <li><a href="#ch4" data-ch="4"><span>Thirty guns</span></a></li>
+  <li><a href="#ch5" data-ch="5"><span>Hidden propellers</span></a></li>
+</ol>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <p class="eyebrow reveal">Old Ironsides · 1797 · rebuilt at 1:45</p>
+    <h1 class="reveal"><span>USS</span> Constitution</h1>
+    <p class="lede reveal">A 1.4-metre radio-controlled frigate that fights for real: thirty self-reloading CO2 guns, twin propellers hidden under the counter, and a hydrostatic simulation behind every roll.</p>
+    <dl class="hero-specs reveal">
+      <div><dt>Length</dt><dd>1.40 m</dd></div>
+      <div><dt>Displacement</dt><dd>24.5 kg</dd></div>
+      <div><dt>Live guns</dt><dd>30</dd></div>
+      <div><dt>Top speed</dt><dd>0.81 m/s</dd></div>
+    </dl>
+  </div>
+  <a class="scroll-cue reveal" href="#scrolly"><span>Scroll to take her apart</span><i aria-hidden="true"></i></a>
 </header>
 
-<main id="scrolly">
-  <section class="step" data-step="0">
+<main id="content">
+<section id="scrolly" aria-label="The ship, taken apart">
+  <article class="chapter" id="ch0" data-step="0">
+    <p class="ch-num">01</p>
     <h2>The whole ship</h2>
-    <p>Built at 1:45: 1.40 m from billet head to taffrail, 0.295 m beam, about 2 m over the spars. It displaces 24.5 kg, the real ship's 2,200 tons scaled down.</p>
-  </section>
-  <section class="step" data-step="1">
+    <p>Built at 1:45 she is 1.40 m from billet head to taffrail, 0.295 m in the beam and about two metres over the spars. She displaces 24.5 kg, the real ship's 2,200 tons scaled by the cube of the ratio.</p>
+    <ul class="ch-facts"><li><b>1.40 m</b> hull</li><li><b>2.0 m</b> over spars</li><li><b>~900</b> copper plates</li></ul>
+  </article>
+  <article class="chapter" id="ch1" data-step="1">
+    <p class="ch-num">02</p>
     <h2>Strike the rig</h2>
-    <p>Masts, yards, standing rigging and fighting sails are for looks. At this scale the wind can't drive her reliably, so the sails come off and the real power is below the waterline.</p>
-  </section>
-  <section class="step" data-step="2">
+    <p>Masts, yards, standing rigging and fighting sails are for looks. Wind doesn't scale: a 1:45 sail plan has a forty-fifth of the area but the gusts are full size. The rig lifts off as one unit and the real power sits below the waterline.</p>
+    <ul class="ch-facts"><li><b>0.97 kg</b> rig + sails</li><li><b>3</b> stepped masts</li></ul>
+  </article>
+  <article class="chapter" id="ch2" data-step="2">
+    <p class="ch-num">03</p>
     <h2>Lift the spar deck</h2>
-    <p>The top deck is removable and held down by magnets. Its flush brass caps are where each gun's magazine is loaded.</p>
-  </section>
-  <section class="step" data-step="3">
+    <p>The top deck is held down by twelve neodymium magnets and lifts straight off. Flush brass caps along each side are the loading ports for the gun magazines below.</p>
+    <ul class="ch-facts"><li><b>12</b> magnets</li><li><b>22</b> cosmetic carronades</li></ul>
+  </article>
+  <article class="chapter" id="ch3" data-step="3">
+    <p class="ch-num">04</p>
     <h2>Open the hull</h2>
-    <p>The planked, copper-sheathed hull splits along the keel. Inside: the guns, the gas system, the electronics and 12.7 kg of lead ballast in the keel.</p>
-  </section>
-  <section class="step" data-step="4">
+    <p>The planked, copper-sheathed hull splits along the keel. Inside: the gas system, the fire-control electronics, two batteries and 12.7 kg of lead cast into the keel to keep the metacentric height at 56 mm.</p>
+    <ul class="ch-facts"><li><b>12.7 kg</b> lead</li><li><b>56 mm</b> GM</li><li><b>1.3 s</b> roll period</li></ul>
+  </article>
+  <article class="chapter" id="ch4" data-step="4">
+    <p class="ch-num">05</p>
     <h2>Thirty self-reloading guns</h2>
-    <p>Behind each scale barrel, a brass liner bends down to a <em>drop chamber</em>. A 30 ms pulse of regulated CO2 fires the BB, then the next BB falls from the 12-round gravity magazine into the chamber. An ESP32 fires single shots or a rippled broadside from the transmitter.</p>
-  </section>
-  <section class="step" data-step="5">
+    <p>Behind each scale barrel a brass liner bends down to a <em>drop chamber</em>. A 10 ms pulse of regulated CO2 fires a 3/16 in steel ball, then the next one falls from a twelve-round gravity magazine. An ESP32 fires single guns or a rippled broadside from the transmitter.</p>
+    <ul class="ch-facts"><li><b>10 ms</b> valve pulse</li><li><b>120 ms</b> ripple</li><li><b>360</b> rounds aboard</li></ul>
+  </article>
+  <article class="chapter" id="ch5" data-step="5">
+    <p class="ch-num">06</p>
     <h2>Hidden propellers</h2>
-    <p>Two water-cooled brushless motors turn 35 mm counter-rotating brass props tucked under the counter, invisible above the waterline. Rudder plus differential thrust: about 0.8 m/s and a 2.3 m turning circle.</p>
-  </section>
+    <p>Two water-cooled brushless motors turn 35 mm counter-rotating brass props tucked under the counter, invisible above the waterline. Rudder plus differential thrust gives 0.81 m/s and a 2.3 m turning radius.</p>
+    <ul class="ch-facts"><li><b>35 mm</b> props</li><li><b>18°/s</b> turn rate</li><li><b>2.3 m</b> radius</li></ul>
+    <button type="button" class="btn btn-brass" id="exploreBtn2" disabled>Explore the model yourself</button>
+  </article>
+</section>
+
+<section class="eng" id="engineering" aria-labelledby="eng-h">
+  <div class="wrap">
+    <header class="sec-head eng-head">
+      <p class="eyebrow">Engineering</p>
+      <h2 id="eng-h">How the guns work</h2>
+      <p class="sec-lede">Each of the thirty live guns is a sealed pneumatic module: a brass liner, an aluminium drop chamber, a gravity magazine and a 12 V solenoid. One regulated CO2 system feeds them all through two brass rails under the gun deck.</p>
+      <ol class="eng-toc">
+        <li><a href="#anatomy"><span>A</span>Anatomy of a gun</a></li>
+        <li><a href="#cycle"><span>B</span>Firing cycle</a></li>
+        <li><a href="#gaspath"><span>C</span>The gas path</a></li>
+        <li><a href="#shot"><span>D</span>Inside a shot</a></li>
+      </ol>
+    </header>
+
+    <!-- A · anatomy -->
+    <section class="eng-part" id="anatomy" aria-labelledby="anatomy-h">
+      <h3 id="anatomy-h"><span class="part-letter">A</span>Anatomy of a gun</h3>
+      <div class="anatomy-grid">
+        <figure class="panel">
+          <svg id="anatomySvg" viewBox="0 0 760 440" role="img" aria-labelledby="an-t an-d">
+            <title id="an-t">Exploded cutaway of one gun module</title>
+            <desc id="an-d">Six parts pulled apart along their assembly lines: the two barrel shell halves around the brass liner, which runs straight then bends 50 degrees down to the aluminium drop chamber; the gravity magazine above the chamber; the solenoid valve behind it; and the cosmetic carriage below.</desc>
+            <defs>
+              <linearGradient id="aBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".5" stop-color="#d09a45"/><stop offset="1" stop-color="#7a5222"/></linearGradient>
+              <linearGradient id="aAlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e8ec"/><stop offset="1" stop-color="#7d8a94"/></linearGradient>
+              <linearGradient id="aResin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4348"/><stop offset="1" stop-color="#15191c"/></linearGradient>
+              <radialGradient id="aBB" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#c9d2d8"/><stop offset="1" stop-color="#46525b"/></radialGradient>
+            </defs>
+            <g class="guides">
+              <line x1="420" y1="186" x2="420" y2="196"/><line x1="420" y1="206" x2="420" y2="216"/>
+              <line x1="250" y1="298" x2="236" y2="315"/><line x1="211" y1="270" x2="222" y2="303"/>
+              <line x1="208" y1="353" x2="196" y2="368"/>
+            </g>
+            <!-- 6 carriage -->
+            <g class="apart" data-part="6">
+              <path d="M392 286 H664 L648 336 H408 Z" fill="none" stroke="#8a9097" stroke-dasharray="5 4"/>
+              <circle cx="438" cy="346" r="14" fill="none" stroke="#8a9097" stroke-dasharray="5 4"/>
+              <circle cx="618" cy="346" r="14" fill="none" stroke="#8a9097" stroke-dasharray="5 4"/>
+              <text class="svg-note" x="528" y="316" text-anchor="middle">printed · hides bend + chamber</text>
+            </g>
+            <!-- 1 barrel shell halves -->
+            <g class="apart" data-part="1">
+              <path d="M420 186 V164 Q420 152 434 151 L668 157 Q690 158 692 168 V186 Z" fill="url(#aResin)" stroke="#5b656c"/>
+              <path d="M420 216 V238 Q420 250 434 251 L668 245 Q690 244 692 234 V216 Z" fill="url(#aResin)" stroke="#5b656c"/>
+              <path d="M424 186 H690 M424 216 H690" stroke="#e2b25e" stroke-opacity=".35" stroke-dasharray="2 3"/>
+              <text class="svg-note" x="556" y="176" text-anchor="middle">54 mm · split lengthwise</text>
+            </g>
+            <!-- 2 liner -->
+            <g class="apart" data-part="2">
+              <path d="M720 201 H360 Q330 201 312 224 L250 298" fill="none" stroke="url(#aBrass)" stroke-width="10" stroke-linecap="butt"/>
+              <path d="M720 201 H360 Q330 201 312 224 L250 298" fill="none" stroke="#0b141b" stroke-width="5"/>
+              <path d="M338 201 A 26 26 0 0 0 322 212" fill="none" stroke="#ece6d6" stroke-width=".8"/>
+              <text class="svg-note" x="300" y="190">60°</text>
+            </g>
+            <!-- 3 drop chamber -->
+            <g class="apart" data-part="3" transform="translate(222 332) rotate(130)">
+              <rect x="-24" y="-20" width="48" height="40" rx="3" fill="url(#aAlu)" stroke="#4b5963"/>
+              <rect x="-24" y="-4" width="48" height="8" fill="#0b141b"/>
+              <circle cx="2" cy="0" r="6" fill="url(#aBB)"/>
+              <circle cx="-6" cy="-5" r="1.8" fill="#111"/><circle cx="-6" cy="5" r="1.8" fill="#111"/>
+            </g>
+            <!-- 4 magazine -->
+            <g class="apart" data-part="4">
+              <rect x="203" y="70" width="16" height="200" fill="#0b141b" stroke="url(#aBrass)" stroke-width="3"/>
+              <rect x="196" y="58" width="30" height="12" rx="3" fill="url(#aBrass)"/>
+              <rect x="206" y="52" width="10" height="6" rx="1" fill="#9aa6ae"/>
+              <g fill="url(#aBB)"><circle cx="211" cy="262" r="6"/><circle cx="211" cy="249" r="6"/><circle cx="211" cy="236" r="6"/><circle cx="211" cy="223" r="6"/><circle cx="211" cy="210" r="6"/><circle cx="211" cy="197" r="6"/><circle cx="211" cy="184" r="6"/><circle cx="211" cy="171" r="6"/><circle cx="211" cy="158" r="6"/><circle cx="211" cy="145" r="6"/><circle cx="211" cy="132" r="6"/></g>
+              <text class="svg-note" x="150" y="44">flush cap · 3 mm magnet</text>
+            </g>
+            <!-- 5 solenoid -->
+            <g class="apart" data-part="5" transform="translate(172 392) rotate(130)">
+              <rect x="-34" y="-18" width="68" height="36" rx="5" fill="#26333c" stroke="#8a98a2"/>
+              <rect x="-22" y="-14" width="36" height="28" rx="2" fill="#b8743a"/>
+              <g stroke="#7a4b22"><line x1="-18" y1="-14" x2="-18" y2="14"/><line x1="-12" y1="-14" x2="-12" y2="14"/><line x1="-6" y1="-14" x2="-6" y2="14"/><line x1="0" y1="-14" x2="0" y2="14"/><line x1="6" y1="-14" x2="6" y2="14"/></g>
+              <rect x="14" y="-4" width="22" height="8" fill="#9aa6ae"/>
+            </g>
+            <!-- callouts -->
+            <g class="callouts">
+              <g data-part="1"><line x1="470" y1="120" x2="470" y2="152"/><circle cx="470" cy="112" r="11"/><text x="470" y="116">1</text></g>
+              <g data-part="2"><line x1="730" y1="201" x2="740" y2="201"/><circle cx="745" cy="201" r="11"/><text x="745" y="205">2</text></g>
+              <g data-part="3"><line x1="248" y1="342" x2="286" y2="352"/><circle cx="296" cy="355" r="11"/><text x="296" y="359">3</text></g>
+              <g data-part="4"><line x1="226" y1="110" x2="254" y2="110"/><circle cx="264" cy="110" r="11"/><text x="264" y="114">4</text></g>
+              <g data-part="5"><line x1="140" y1="410" x2="112" y2="418"/><circle cx="102" cy="420" r="11"/><text x="102" y="424">5</text></g>
+              <g data-part="6"><line x1="664" y1="300" x2="690" y2="300"/><circle cx="700" cy="300" r="11"/><text x="700" y="304">6</text></g>
+            </g>
+          </svg>
+          <figcaption>Exploded along the assembly lines. Schematic proportions; dimensions in the parts list.</figcaption>
+        </figure>
+        <ol class="parts" id="parts">
+          <li data-part="1"><h4>Barrel shell</h4><p>Resin print, split lengthwise into two halves that clamp over the liner. Cosmetic only.</p><dl><div><dt>Length</dt><dd>57 mm</dd></div><div><dt>Material</dt><dd>SLA resin</dd></div></dl></li>
+          <li data-part="2"><h4>Brass liner</h4><p>K&amp;S tube straight through the barrel, then a 60° bend at 36 mm radius (gentle enough not to kink) down through a 6 × 10 mm slot in the gun deck to the chamber. The 4.76 mm ball leaves only 0.08 mm of clearance, so little gas slips past it.</p><dl><div><dt>OD</dt><dd>7/32 in</dd></div><div><dt>Wall</dt><dd>0.014 in</dd></div><div><dt>Bore</dt><dd>4.84 mm</dd></div><div><dt>Ball travel</dt><dd>116 mm</dd></div></dl></li>
+          <li data-part="3"><h4>Drop chamber</h4><p>6061 aluminium block with four drillings:</p><ul class="drill"><li><b>Liner socket</b> 5.6 mm, Loctite-bonded</li><li><b>Ball seat</b> on the bore axis, with a 3.5 mm ID × 1 mm Buna-N O-ring detent that holds the ball until about 20 psi</li><li><b>Magazine socket</b> 6.4 mm, entering at 35° from the inboard side, necking to a feed throat reamed to 4.85 mm. That cuts gas leaking up the stack from 23% to 5%</li><li><b>Gas port</b> 2.0 mm straight up into the seat, fed by a cross-drilling tapped M5 for the solenoid</li></ul><dl><div><dt>Block</dt><dd>12 × 14 × 14 mm</dd></div></dl></li>
+          <li data-part="4"><h4>Gravity magazine</h4><p>Brass tube rising to a loading cap flush in the spar deck, held by two 3 mm neodymium magnets.</p><dl><div><dt>OD</dt><dd>1/4 in</dd></div><div><dt>ID</dt><dd>5.64 mm</dd></div><div><dt>Height</dt><dd>~75 mm</dd></div><div><dt>Capacity</dt><dd>12 balls</dd></div></dl></li>
+          <li data-part="5"><h4>Solenoid valve</h4><p>12 V DC, normally closed, direct-acting. Coil, plunger, return spring and PTFE seat. A 1.0 mm orifice starves the shot (21 m/s, and no shot at all below 60 psi), so the valve is 2.0 mm.</p><dl><div><dt>Orifice</dt><dd>2.0 mm</dd></div><div><dt>Ports</dt><dd>M5</dd></div><div><dt>Power</dt><dd>2.5 W</dd></div><div><dt>Opening</dt><dd>~3 ms</dd></div></dl></li>
+          <li data-part="6"><h4>Carriage</h4><p>Printed and cosmetic. It sits over the bend and the chamber so nothing modern shows through the gun port.</p></li>
+        </ol>
+      </div>
+      <figure class="media-slot" data-src="assets/gun-section.jpg" hidden><img alt="Render of a gun module cut in half along the bore" loading="lazy" decoding="async"><figcaption>Sectioned gun module</figcaption></figure>
+    </section>
+
+    <!-- B · firing cycle -->
+    <section class="eng-part" id="cycle" aria-labelledby="cycle-h">
+      <h3 id="cycle-h"><span class="part-letter">B</span>Firing cycle</h3>
+      <p class="part-lede">One shot from armed to re-armed, slowed down about a hundred times. Click a stage to hold it.</p>
+      <div class="reload-grid">
+        <figure class="panel reload-fig">
+          <svg id="reloadSvg" viewBox="0 0 700 360" role="img" aria-labelledby="reload-title reload-desc">
+            <title id="reload-title">Cross-section of the drop chamber during one shot</title>
+            <desc id="reload-desc">A steel ball is held in the chamber by an O-ring detent. The solenoid opens, pressure builds behind the ball until the detent lets go, the ball runs down the liner and out of the muzzle, the valve closes and the next ball drops in from the magazine.</desc>
+            <defs>
+              <linearGradient id="gBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d48f"/><stop offset=".5" stop-color="#c8913f"/><stop offset="1" stop-color="#7a5222"/></linearGradient>
+              <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c4cc"/><stop offset="1" stop-color="#4b5963"/></linearGradient>
+              <radialGradient id="gBB" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9d2d8"/><stop offset="1" stop-color="#46525b"/></radialGradient>
+              <linearGradient id="gGas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd0ff" stop-opacity=".95"/><stop offset="1" stop-color="#5fd0ff" stop-opacity=".35"/></linearGradient>
+              <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#3a2a1a" stroke-width="3"/></pattern>
+            </defs>
+            <rect x="290" y="150" width="410" height="110" fill="url(#hatch)" opacity=".55"/>
+            <rect x="290" y="150" width="410" height="110" fill="none" stroke="#6b4a2b"/>
+            <text class="svg-note" x="580" y="248">Hull side · 18 mm</text>
+            <rect x="20" y="276" width="210" height="16" rx="8" fill="url(#gSteel)"/>
+            <text class="svg-note" x="24" y="314">Manifold rail · 80 psi regulated</text>
+            <path d="M75 276 V226" stroke="#e2b25e" stroke-width="4" fill="none"/>
+            <g id="valve">
+              <rect x="40" y="178" width="70" height="48" rx="6" fill="#26333c" stroke="#8a98a2"/>
+              <rect id="valveCoil" x="48" y="186" width="54" height="32" rx="4" fill="#b8743a"/>
+              <text class="svg-label" x="75" y="166" text-anchor="middle">Solenoid</text>
+            </g>
+            <rect x="110" y="196" width="570" height="12" fill="#0b141b" stroke="url(#gBrass)" stroke-width="3"/>
+            <rect id="gas" x="110" y="197" width="0" height="10" fill="url(#gGas)"/>
+            <rect x="320" y="184" width="352" height="36" rx="6" fill="#20262b" opacity=".85"/>
+            <rect x="320" y="196" width="362" height="12" fill="#0b141b" stroke="url(#gBrass)" stroke-width="3"/>
+            <text class="svg-label" x="500" y="174" text-anchor="middle">Liner → muzzle</text>
+            <path d="M222 70 L190 190" stroke="url(#gBrass)" stroke-width="3" fill="none" opacity="0"/>
+            <rect x="182" y="24" width="28" height="172" fill="#0b141b" stroke="url(#gBrass)" stroke-width="3"/>
+            <rect x="176" y="16" width="40" height="10" rx="3" fill="url(#gBrass)"/>
+            <text class="svg-label" x="226" y="40">Gravity magazine</text>
+            <text class="svg-note" x="226" y="58"><tspan id="roundCount">12</tspan> rounds · 35° feed</text>
+            <g id="stack"></g>
+            <rect x="178" y="190" width="36" height="24" rx="4" fill="none" stroke="#e2b25e" stroke-dasharray="3 3"/>
+            <circle class="oring" cx="206" cy="194" r="2.6"/><circle class="oring" cx="206" cy="210" r="2.6"/>
+            <text class="svg-label" x="196" y="240" text-anchor="middle">Seat + O-ring detent</text>
+            <circle id="bbShot" cx="196" cy="202" r="7" fill="url(#gBB)"/>
+            <g id="puff" opacity="0"><circle cx="694" cy="202" r="12" fill="#cfe6f5" opacity=".6"/><circle cx="684" cy="194" r="8" fill="#cfe6f5" opacity=".5"/><circle cx="686" cy="211" r="7" fill="#cfe6f5" opacity=".4"/></g>
+            <g class="psi-gauge"><text class="svg-note" x="110" y="250">behind ball</text><text class="svg-big" x="110" y="272"><tspan id="psiVal">0</tspan> psi</text></g>
+          </svg>
+        </figure>
+        <ol class="phases" id="phases">
+          <li data-phase="0"><button type="button"><i>t = 0</i><b>Armed</b><span>A 0.444 g chrome-steel ball sits in the seat, held by the O-ring detent. The rest of the magazine rests on it.</span></button></li>
+          <li data-phase="1"><button type="button"><i>0–3 ms</i><b>Valve opens</b><span>The ESP32 drives the coil for 10 ms. The plunger lifts off the PTFE seat about 3 ms after the command.</span></button></li>
+          <li data-phase="2"><button type="button"><i>3–4 ms</i><b>Pressure builds</b><span>Gas through the 2.0 mm port pressurises the space behind the ball until the detent lets go at about 20 psi.</span></button></li>
+          <li data-phase="3"><button type="button"><i>4–8 ms</i><b>Down the liner</b><span>The ball climbs the 60° bend and the level run, leaving the muzzle 8 ms after the command at 47 m/s.</span></button></li>
+          <li data-phase="4"><button type="button"><i>10 ms</i><b>Valve closes</b><span>The return spring seats the plunger. The bore vents out of the muzzle, so nothing pushes up the stack.</span></button></li>
+          <li data-phase="5"><button type="button"><i>≤ 250 ms</i><b>Next round drops</b><span>The next ball rolls down the 35° throat into the seat in about 34 ms and the detent catches it. Firmware allows the next shot at 250 ms.</span></button></li>
+        </ol>
+      </div>
+      <figure class="media-slot media-video" data-src="assets/firing-cycle.mp4" hidden><video muted loop playsinline preload="none" aria-label="Animated cutaway of one shot"></video><figcaption>Animated cutaway of one shot, rendered in Cycles</figcaption></figure>
+    </section>
+
+    <!-- C · gas path -->
+    <section class="eng-part" id="gaspath" aria-labelledby="gas-h">
+      <h3 id="gas-h"><span class="part-letter">C</span>The gas path</h3>
+      <p class="part-lede">From an 850 psi bottle to a 10 ms pulse at the gun. Line colour shows the pressure stage.</p>
+      <ul class="gas-legend" aria-label="Pressure stages">
+        <li><i class="hp"></i>High pressure · ~850 psi</li>
+        <li><i class="lp"></i>Regulated · 40–120 psi</li>
+        <li><i class="pulse"></i>Firing pulse</li>
+      </ul>
+      <figure class="panel gas-fig">
+        <svg id="gasSvg" viewBox="0 0 1000 420" role="img" aria-labelledby="gas-t gas-d">
+          <title id="gas-t">CO2 plumbing schematic</title>
+          <desc id="gas-d">A 9 ounce CO2 bottle at about 850 psi feeds an anti-siphon pin valve and on/off ASA, then a regulator with gauge set between 40 and 120 psi, a 150 psi relief valve and a 30 cubic centimetre plenum. A tee splits into two eighth-inch PU lines, one per side, each feeding a brass manifold rail about a metre long with fifteen soldered stubs. Each stub runs a short PU hop to a solenoid, whose outlet feeds the drop chamber gas port, then the ball, the liner and the muzzle.</desc>
+          <!-- lines -->
+          <path class="flow hp" d="M118 210 H178"/>
+          <path class="flow hp" d="M238 210 H286"/>
+          <path class="flow lp" d="M372 210 H430"/>
+          <path class="flow lp" d="M402 210 V150"/>
+          <path class="flow lp" d="M510 210 H560"/>
+          <path class="flow lp" d="M560 210 V110 H640"/>
+          <path class="flow lp" d="M560 210 V310 H640"/>
+          <path class="flow lp" d="M640 110 H900"/>
+          <path class="flow lp" d="M640 310 H900"/>
+          <g class="stubs lp-s">
+            <path d="M672 110 V128"/><path d="M704 110 V128"/><path d="M736 110 V128"/><path d="M768 110 V128"/><path d="M800 110 V128"/><path d="M832 110 V128"/><path d="M864 110 V128"/><path d="M896 110 V128"/>
+            <path d="M672 310 V292"/><path d="M704 310 V292"/><path d="M736 310 V292"/><path d="M768 310 V292"/><path d="M800 310 V292"/><path d="M832 310 V292"/><path d="M864 310 V292"/><path d="M896 310 V292"/>
+          </g>
+          <path class="flow pulse" d="M768 152 V182 H812"/>
+          <!-- components -->
+          <g class="comp">
+            <rect x="24" y="168" width="94" height="84" rx="38" class="c-hp"/>
+            <text x="71" y="206" text-anchor="middle" class="c-t">CO2</text>
+            <text x="71" y="222" text-anchor="middle" class="c-s">9 oz</text>
+            <text x="71" y="278" text-anchor="middle" class="c-n">~850 psi @ 21 °C</text>
+            <text x="71" y="294" text-anchor="middle" class="c-n">saturated vapour</text>
+          </g>
+          <g class="comp">
+            <rect x="178" y="190" width="60" height="40" rx="6" class="c-box"/>
+            <text x="208" y="214" text-anchor="middle" class="c-s">ASA</text>
+            <text x="208" y="252" text-anchor="middle" class="c-n">pin valve</text>
+            <text x="208" y="266" text-anchor="middle" class="c-n">+ on/off</text>
+          </g>
+          <g class="comp">
+            <rect x="286" y="182" width="86" height="56" rx="8" class="c-box"/>
+            <text x="329" y="208" text-anchor="middle" class="c-t">REG</text>
+            <text x="329" y="224" text-anchor="middle" class="c-s">40–120</text>
+            <text x="329" y="262" text-anchor="middle" class="c-n">low-pressure</text>
+            <circle cx="329" cy="150" r="22" class="c-gauge"/>
+            <line id="gaugeNeedle" x1="329" y1="150" x2="329" y2="134" class="c-needle"/>
+            <text x="329" y="118" text-anchor="middle" class="c-n">0–160 gauge</text>
+            <line x1="329" y1="172" x2="329" y2="182" class="c-stem"/>
+          </g>
+          <g class="comp">
+            <path d="M390 150 L414 150 L402 128 Z" class="c-box"/>
+            <text x="416" y="124" class="c-n">PRV · 150 psi</text>
+            <path d="M402 128 V108 M396 112 L402 104 L408 112" class="c-vent"/>
+          </g>
+          <g class="comp">
+            <rect x="430" y="186" width="80" height="48" rx="24" class="c-box"/>
+            <text x="470" y="214" text-anchor="middle" class="c-s">plenum</text>
+            <text x="470" y="256" text-anchor="middle" class="c-n">30 cm³</text>
+            <text x="470" y="270" text-anchor="middle" class="c-n">damps ripple droop</text>
+          </g>
+          <g class="comp">
+            <circle cx="560" cy="210" r="7" class="c-tee"/>
+            <text x="574" y="200" class="c-n">tee</text>
+            <text x="574" y="232" class="c-n">2 × 1/8 in PU</text>
+            <text x="574" y="246" class="c-n">push-to-connect</text>
+          </g>
+          <text x="644" y="96" class="c-s">Port rail · 3/16 in brass · ~1.0 m</text>
+          <text x="644" y="336" class="c-s">Starboard rail · 3/16 in brass · ~1.0 m</text>
+          <text x="912" y="114" class="c-n">×15</text>
+          <text x="912" y="314" class="c-n">×15</text>
+          <text x="912" y="132" class="c-n">stubs</text>
+          <text x="912" y="296" class="c-n">stubs</text>
+          <!-- one gun branch detail -->
+          <path class="hop" d="M768 128 V142"/>
+          <rect x="754" y="142" width="28" height="18" rx="3" class="c-sol"/>
+          <text x="740" y="155" text-anchor="end" class="c-n">PU hop → solenoid</text>
+          <rect x="812" y="172" width="22" height="20" rx="2" class="c-chamber"/>
+          <circle cx="823" cy="182" r="4" class="c-bb"/>
+          <path class="flow pulse" d="M834 182 H930"/>
+          <text x="823" y="208" text-anchor="middle" class="c-n">chamber</text>
+          <text x="882" y="174" text-anchor="middle" class="c-n">ball · liner</text>
+          <text x="942" y="186" class="c-n">muzzle</text>
+        </svg>
+        <figcaption>Silver-soldered 1/8 in stubs every 64 mm along each rail; only eight of fifteen are drawn per side.</figcaption>
+      </figure>
+      <div class="gas-notes">
+        <div><h4>Why a regulator</h4><p>Bottle pressure swings from about 600 to 1,000 psi with temperature. Holding the rails at 80 psi keeps every shot near the same velocity and lets cheap 12 V solenoids seal. One knob sets the whole broadside: 40 psi gives 39 m/s, a sensible starting point.</p></div>
+        <div><h4>Why a plenum</h4><p>A rippled broadside asks for fifteen pulses in 1.8 s, faster than the regulator can refill the rail. The 30 cm³ plenum brings the system to 60 cm³, so the rail droops only 3.7 psi across all fifteen.</p></div>
+        <div><h4>Safety</h4><p>The relief valve vents anything over 150 psi, the pin valve keeps liquid CO2 out of the regulator, and the ASA shuts the whole system off before the deck comes off.</p></div>
+      </div>
+      <figure class="media-slot" data-src="assets/plumbing.jpg" hidden><img alt="Render of the gas system installed inside the hull" loading="lazy" decoding="async"><figcaption>The plumbing installed under the gun deck</figcaption></figure>
+    </section>
+
+    <!-- D · inside a shot -->
+    <section class="eng-part" id="shot" aria-labelledby="shot-h">
+      <h3 id="shot-h"><span class="part-letter">D</span>Inside a shot</h3>
+      <p class="part-lede" id="shotNote">From a lumped model of one gun at the default settings.</p>
+      <dl class="shot-sum" id="shotSum"></dl>
+      <p class="safety" role="note"><b>Safety.</b> <span id="safetyJ">0.48 J</span> is in the range of full-power airsoft. Eye protection is mandatory for everyone nearby; set the regulator to your venue's velocity limit.</p>
+      <div class="shot-charts">
+        <figure class="chart chart-wide">
+          <figcaption><h4>One shot, millisecond by millisecond</h4><p>Pressure behind the ball (top) and ball speed (bottom) on a shared time axis. The dashed line marks the ball leaving the muzzle.</p></figcaption>
+          <div class="chart-body" id="traceBody"></div>
+          <details class="table-view"><summary>Show as table</summary><div class="tv-scroll"><table id="traceTable"></table></div></details>
+        </figure>
+        <figure class="chart">
+          <figcaption><h4>Muzzle velocity vs regulator setting</h4><p>Tune the whole broadside from one knob.</p></figcaption>
+          <div class="chart-body" id="vpBody"></div>
+          <details class="table-view"><summary>Show as table</summary><div class="tv-scroll"><table id="vpTable"></table></div></details>
+        </figure>
+        <figure class="chart">
+          <figcaption><h4>Why a 2 mm valve</h4><p>Muzzle velocity (top) and gas used per shot (bottom) against solenoid orifice. Below 1.0 mm the ball never leaves the seat.</p></figcaption>
+          <div class="chart-body" id="orificeBody"></div>
+          <details class="table-view"><summary>Show as table</summary><div class="tv-scroll"><table id="orificeTable"></table></div></details>
+        </figure>
+        <figure class="chart">
+          <figcaption><h4>Gas wasted by a long pulse</h4><p>Velocity (top) stops climbing at about 8 ms; gas (bottom) keeps rising for as long as the valve stays open. Hence a 10 ms dwell.</p></figcaption>
+          <div class="chart-body" id="dwellBody"></div>
+          <details class="table-view"><summary>Show as table</summary><div class="tv-scroll"><table id="dwellTable"></table></div></details>
+        </figure>
+        <figure class="chart">
+          <figcaption><h4>Rail pressure in a 15-gun ripple</h4><p>Each shot dips the rail; the plenum and regulator refill it between guns.</p></figcaption>
+          <div class="chart-body" id="rippleBody"></div>
+          <details class="table-view"><summary>Show as table</summary><div class="tv-scroll"><table id="rippleTable"></table></div></details>
+        </figure>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="trials" id="trials" aria-labelledby="trials-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Simulated sea trials</p>
+      <h2 id="trials-h">In the water</h2>
+      <p class="sec-lede">Every heave, roll, pitch and turn in this film is driven by the buoyancy-and-handling model: the acceleration squat, the broadside recoil and the heel in a hard turn.</p>
+    </header>
+    <div class="film">
+      <div class="film-frame">
+        <video id="battle" playsinline muted preload="metadata" poster="assets/battle.jpg" aria-describedby="trials-h">
+          <track kind="captions" src="assets/battle.vtt" srclang="en" label="English">
+        </video>
+        <div class="film-status" id="filmStatus" hidden><p>The final 1080p film is rendering. The poster frame is from the same scene.</p></div>
+        <button type="button" class="film-play" id="filmPlay" aria-label="Play film"><i aria-hidden="true"></i></button>
+      </div>
+      <div class="film-bar">
+        <button type="button" class="film-toggle" id="filmToggle" aria-label="Play">▶</button>
+        <div class="film-track" id="filmTrack" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="filmFill"></i></div>
+        <span class="film-time" id="filmTime">0:00</span>
+      </div>
+      <ol class="film-chapters" id="filmChapters">
+        <li><button type="button" data-t="0"><span class="t">0:00</span><b>Accelerate</b><span>From rest to 0.8 m/s; the bow lifts, the stern squats.</span></button></li>
+        <li><button type="button" data-t="5.75"><span class="t">0:06</span><b>Port broadside</b><span>Fifteen guns rippled 120 ms apart. Heel stays under 0.7°.</span></button></li>
+        <li><button type="button" data-t="9.25"><span class="t">0:09</span><b>Hard to starboard</b><span>Full rudder and differential thrust: 18°/s, about 1° of heel.</span></button></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="numbers" id="numbers" aria-labelledby="numbers-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Naval architecture</p>
+      <h2 id="numbers-h">By the numbers</h2>
+    </header>
+    <dl class="stat-grid">
+      <div><dt>Displacement</dt><dd><span class="count" data-to="24.5" data-dec="1">24.5</span><small>kg</small></dd></div>
+      <div><dt>Lead ballast</dt><dd><span class="count" data-to="12.7" data-dec="1">12.7</span><small>kg</small></dd></div>
+      <div><dt>Metacentric height</dt><dd><span class="count" data-to="56">56</span><small>mm</small></dd></div>
+      <div><dt>Roll period</dt><dd><span class="count" data-to="1.3" data-dec="1">1.3</span><small>s</small></dd></div>
+      <div><dt>Top speed</dt><dd><span class="count" data-to="0.81" data-dec="2">0.81</span><small>m/s · 10.6 kn scale</small></dd></div>
+      <div><dt>Turning radius</dt><dd><span class="count" data-to="2.3" data-dec="1">2.3</span><small>m</small></dd></div>
+      <div><dt>Heel, full broadside</dt><dd><span class="count" data-to="0.64" data-dec="2">0.64</span><small>°</small></dd></div>
+      <div><dt>Rounds aboard</dt><dd><span class="count" data-to="360">360</span><small>30 guns × 12 rounds, 3/16 in steel ball</small></dd></div>
+    </dl>
+
+    <div class="charts">
+      <figure class="chart" id="gzChart">
+        <figcaption>
+          <h3>Righting arm (GZ) against heel</h3>
+          <p>How hard the ballast pulls her back upright. The gun ports would flood at 20.6°, thirty times the heel of a full broadside.</p>
+        </figcaption>
+        <div class="chart-body" id="gzBody"></div>
+        <details class="table-view"><summary>Show as table</summary><table id="gzTable"><thead><tr><th scope="col">Heel (°)</th><th scope="col">GZ (mm)</th></tr></thead><tbody></tbody></table></details>
+      </figure>
+      <figure class="chart" id="massChart">
+        <figcaption>
+          <h3>Where the 24.5 kg goes</h3>
+          <p>Over half the displacement is lead. Everything else had to come in under 11.8 kg.</p>
+        </figcaption>
+        <div class="chart-body" id="massBody"></div>
+        <details class="table-view"><summary>Show as table</summary><table id="massTable"><thead><tr><th scope="col">Group</th><th scope="col">kg</th><th scope="col">Share</th></tr></thead><tbody></tbody></table></details>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="renders" id="renders" aria-labelledby="renders-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Cycles renders</p>
+      <h2 id="renders-h">Plates</h2>
+    </header>
+    <div class="gallery" id="gallery">
+      <figure class="g-wide"><a href="assets/battle-hero.jpg"><img width="1920" height="1080" src="assets/battle-hero.jpg" alt="The ripple broadside, rendered in Cycles" loading="lazy" decoding="async"></a><figcaption><b>I.</b> The ripple broadside</figcaption></figure>
+      <figure><a href="assets/broadside.jpg"><img width="1920" height="1080" src="assets/broadside.jpg" alt="Close on the gun ports as the broadside fires" loading="lazy" decoding="async"></a><figcaption><b>II.</b> Broadside, close</figcaption></figure>
+      <figure><a href="assets/return-fire.jpg"><img width="1920" height="1080" src="assets/return-fire.jpg" alt="The opponent returning fire across the pond" loading="lazy" decoding="async"></a><figcaption><b>III.</b> Return fire</figcaption></figure>
+      <figure class="g-wide"><a href="assets/cutaway.jpg"><img width="1920" height="1080" src="assets/cutaway.jpg" alt="Cutaway render of the interior: CO2 system, fire control, ballast and drive" loading="lazy" decoding="async"></a><figcaption><b>IV.</b> Cutaway: gas system, fire control, ballast and drive</figcaption></figure>
+      <figure><a href="assets/gun-closeup.jpg"><img width="1920" height="1080" src="assets/gun-closeup.jpg" alt="Sectioned drop chamber and solenoid valve, close up" loading="lazy" decoding="async"></a><figcaption><b>V.</b> Drop chamber and valve, sectioned</figcaption></figure>
+      <figure><a href="assets/gun-assembled.jpg"><img width="1920" height="1080" src="assets/gun-assembled.jpg" alt="One gun module assembled at true size behind its port" loading="lazy" decoding="async"></a><figcaption><b>VI.</b> Gun module, assembled</figcaption></figure>
+      <figure><a href="assets/gun-module.jpg"><img width="1920" height="1080" src="assets/gun-module.jpg" alt="One self-reloading gun module, assembled and exploded" loading="lazy" decoding="async"></a><figcaption><b>VII.</b> Gun module, exploded</figcaption></figure>
+      <figure><a href="assets/layout.jpg"><img width="1920" height="1080" src="assets/layout.jpg" alt="Top-down layout of gas lines, manifold rails and electronics" loading="lazy" decoding="async"></a><figcaption><b>VIII.</b> Gas and fire-control layout</figcaption></figure>
+      <figure><a href="assets/stern.jpg"><img width="1920" height="1080" src="assets/stern.jpg" alt="Underwater view of the stern with the hidden propellers and rudder" loading="lazy" decoding="async"></a><figcaption><b>IX.</b> Hidden propellers under the counter</figcaption></figure>
+      <figure><a href="assets/stern-chase.jpg"><img width="1920" height="1080" src="assets/stern-chase.jpg" alt="Heeling through a turn in the stern chase" loading="lazy" decoding="async"></a><figcaption><b>X.</b> Stern chase, heeling in the turn</figcaption></figure>
+      <figure class="g-wide"><a href="assets/pond-wide.jpg"><img width="1920" height="1080" src="assets/pond-wide.jpg" alt="Both ships on the pond from high and wide" loading="lazy" decoding="async"></a><figcaption><b>XI.</b> The pond, from above</figcaption></figure>
+      <figure class="g-wide"><a href="assets/profile.jpg"><img width="1920" height="1200" src="assets/profile.jpg" alt="Side elevation of the ship with a scale bar" loading="lazy" decoding="async"></a><figcaption><b>XII.</b> Profile with scale bar</figcaption></figure>
+    </div>
+  </div>
+</section>
 </main>
 
-<section class="video-wrap">
-  <div class="panel-wide">
-    <h2>In the water</h2>
-    <p>Every heave, roll, pitch and turn in this clip comes from the buoyancy and handling simulation, including the broadside recoil, the heel in the hard starboard turn and the pond chop.</p>
+<footer class="footer">
+  <div class="wrap">
+    <p class="footer-title">USS Constitution <em>1:45</em></p>
+    <p>A design study: modelled, simulated and rendered in Blender, presented with three.js. Steel-ball guns can injure. Wear eye protection, never aim at people or animals, and follow your local rules.</p>
+    <p class="footer-small">Type set in Cormorant Garamond, Inter and JetBrains Mono under the SIL Open Font License. 3D by three.js (MIT).</p>
   </div>
-  <video id="battle" controls playsinline muted loop preload="metadata" poster="assets/battle.jpg">
-    <source src="assets/battle.mp4" type="video/mp4">
-  </video>
-</section>
-
-<section class="stats panel-wide">
-  <h2>By the numbers</h2>
-  <dl>
-    <div><dt>Displacement</dt><dd>24.5 kg</dd></div>
-    <div><dt>Lead ballast</dt><dd>12.7 kg</dd></div>
-    <div><dt>Metacentric height</dt><dd>56 mm</dd></div>
-    <div><dt>Roll period</dt><dd>1.3 s</dd></div>
-    <div><dt>Top speed</dt><dd>0.81 m/s · ≈10.6 kn scale</dd></div>
-    <div><dt>Turning circle</dt><dd>~2.3 m radius</dd></div>
-    <div><dt>Heel in a full broadside</dt><dd>&lt; 1°</dd></div>
-    <div><dt>Live guns</dt><dd>30 × 4.5 mm BB, 12 rounds each</dd></div>
-  </dl>
-</section>
-
-<section class="gallery panel-wide">
-  <h2>Renders</h2>
-  <figure><img src="assets/cutaway.jpg" alt="Cutaway render of the ship's interior with labelled CO2 system, electronics, ballast and motors" loading="lazy"><figcaption>Cutaway: gas system, fire control, ballast and drive</figcaption></figure>
-  <figure><img src="assets/gun-module.jpg" alt="Assembled and exploded render of one self-reloading gun module" loading="lazy"><figcaption>One self-reloading gun module, assembled and exploded</figcaption></figure>
-  <figure><img src="assets/layout.jpg" alt="Top-down layout of the gas lines, manifold rails and electronics" loading="lazy"><figcaption>Top-down layout of the gas and fire-control systems</figcaption></figure>
-  <figure><img src="assets/stern.jpg" alt="Underwater view of the stern showing the hidden propellers and rudder" loading="lazy"><figcaption>Hidden propellers under the counter</figcaption></figure>
-  <figure class="wide"><img src="assets/profile.jpg" alt="Side elevation with scale bar" loading="lazy"><figcaption>Profile with scale bar</figcaption></figure>
-</section>
-
-<footer class="panel-wide">
-  <p>A design study built in Blender. BB devices can injure: wear eye protection and follow local rules. <a href="https://www.kportal.net/">kportal.net</a></p>
 </footer>
-<noscript><p class="panel-wide">The 3D model needs JavaScript. The video and renders below still work.</p></noscript>
+
+<div class="explore-ui" id="exploreUi" hidden>
+  <div class="explore-top">
+    <p><b>Explore</b> Drag to orbit · scroll or pinch to zoom</p>
+    <button type="button" class="btn btn-ghost" id="exploreClose">Close <kbd>Esc</kbd></button>
+  </div>
+  <div class="explore-tools">
+    <label class="slider"><span>Explode</span><input type="range" id="explodeRange" min="0" max="1000" value="620"></label>
+    <button type="button" class="chip" id="xrayBtn" aria-pressed="false">X-ray hull</button>
+    <button type="button" class="chip" id="labelsBtn" aria-pressed="true">Labels</button>
+    <button type="button" class="chip" id="reassembleBtn">Reassemble</button>
+  </div>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged render">
+  <form method="dialog"><button class="lb-close" aria-label="Close">×</button></form>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next">›</button>
+</dialog>
+
+<noscript><p class="noscript">The interactive 3D model needs JavaScript. Everything else on this page still works.</p></noscript>
+
+<script type="application/json" id="simData">{"gz":[[0,0],[5,4.81],[10,9.49],[15,14.07],[20,18.6],[25,23.12],[30,27.67],[35,32.32],[40,37.17],[45,42.33],[50,47.86],[55,53.09],[60,57.71],[65,61.72],[70,65.15],[75,68.09],[80,70.67]],"flood":20.6,"broadsideHeel":0.64,"turnHeel":1.03,"gm":56,"mass":[["Lead ballast",12.68],["Hull, planking and decks",6.25],["Gas, fire control and electronics",2.30],["Drive and power",1.59],["Rig and sails",0.97],["Cosmetic guns",0.70]]}</script>
+
+<script type="application/json" id="gunFallback">{"pressure_trace":{"t_ms":[0.0,0.201,0.4,0.6,0.8,1.0,1.201,1.401,1.601,1.801,2.001,2.201,2.401,2.6,2.8,3.0,3.2,3.4,3.6,3.8,4.0,4.2,4.4,4.6,4.8,5.0,5.2,5.4,5.6,5.8,6.0,6.2,6.4,6.6,6.8,7.0,7.2,7.4,7.6,7.8,8.0,8.2,8.4,8.6,8.801,9.001,9.201,9.401,9.601,9.801,10.001,10.201,10.401,10.601,10.801,11.001,11.201,11.401,11.601,11.801,12.001,12.201,12.401,12.601,12.801,13.001,13.201,13.401,13.601,13.801,14.001,14.201,14.401,14.601,14.801],"chamber_psi":[-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,2.55,10.22,21.92,32.96,43.01,49.48,52.17,52.62,52.14,51.4,49.85,47.48,44.88,42.42,40.21,38.22,36.45,34.87,33.45,32.11,30.8,29.55,28.35,27.22,26.16,21.19,16.31,12.57,9.7,7.55,6.01,4.94,4.21,3.74,3.43,3.13,2.78,2.4,2.02,1.67,1.34,1.05,0.8,0.58,0.4,0.26,0.14,0.06,0.02,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0],"bb_pos_mm":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.21,0.8,1.87,3.51,5.74,8.57,11.99,16.01,20.59,25.71,31.3,37.25,43.54,50.13,56.98,64.07,71.48,79.26,87.39,95.86,104.65,113.76,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9,115.9],"bb_vel_ms":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,1.87,4.05,6.72,9.64,12.64,15.64,18.6,21.5,24.29,26.89,28.87,30.63,32.21,33.62,34.88,36.12,37.99,39.78,41.51,43.16,44.74,46.27,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61,46.61]},"velocity_vs_pressure":{"psi":[30,40,50,60,70,80,90,100,110,120,130],"mps":[30.6,34.8,38.4,41.4,44.2,46.6,48.8,50.8,52.7,54.4,56.0],"fps":[100,114,126,136,145,153,160,167,173,179,184],"joules":[0.208,0.269,0.327,0.381,0.433,0.482,0.529,0.574,0.617,0.657,0.696]},"velocity_vs_dwell":{"ms":[4,5,6,7,8,9,10,12,15,20,25,30],"mps":[28.8,38.4,44.2,46.3,46.6,46.6,46.6,46.6,46.6,46.6,46.6,46.6],"gas_mg":[6.2,9.3,13.1,17.0,20.8,24.6,28.4,36.1,47.5,66.7,85.8,104.9]},"orifice_sweep":{"orifice_mm":[0.8,1.0,1.2,1.6,2.0,2.4],"mps":[0.0,20.5,27.5,38.1,46.6,53.1],"gas_mg":[4.6,7.2,10.3,18.3,28.4,40.2]},"ripple":{"t_ms":[0.0,6.0,12.0,18.0,24.0,30.0,36.0,42.0,48.0,54.0,60.0,66.0,72.0,78.0,84.0,90.0,96.0,102.0,108.0,114.0,120.0,126.0,132.0,138.0,144.0,150.0,156.0,162.0,168.0,174.0,180.0,186.0,192.0,198.0,204.0,210.0,216.0,222.0,228.0,234.0,240.0,246.0,252.0,258.0,264.0,270.0,276.0,282.0,288.0,294.0,300.0,306.0,312.0,318.0,324.0,330.0,336.0,342.0,348.0,354.0,360.0,366.0,372.0,378.0,384.0,390.0,396.0,402.0,408.0,414.0,420.0,426.0,432.0,438.0,444.0,450.0,456.0,462.0,468.0,474.0,480.0,486.0,492.0,498.0,504.0,510.0,516.0,522.0,528.0,534.0,540.0,546.0,552.0,558.0,564.0,570.0,576.0,582.0,588.0,594.0,600.0,606.0,612.0,618.0,624.0,630.0,636.0,642.0,648.0,654.0,660.0,666.0,672.0,678.0,684.0,690.0,696.0,702.0,708.0,714.0,720.0,726.0,732.0,738.0,744.0,750.0,756.0,762.0,768.0,774.0,780.0,786.0,792.0,798.0,804.0,810.0,816.0,822.0,828.0,834.0,840.0,846.0,852.0,858.0,864.0,870.0,876.0,882.0,888.0,894.0,900.0,906.0,912.0,918.0,924.0,930.0,936.0,942.0,948.0,954.0,960.0,966.0,972.0,978.0,984.0,990.0,996.0,1002.0,1008.0,1014.0,1020.0,1026.0,1032.0,1038.0,1044.0,1050.0,1056.0,1062.0,1068.0,1074.0,1080.0,1086.0,1092.0,1098.0,1104.0,1110.0,1116.0,1122.0,1128.0,1134.0,1140.0,1146.0,1152.0,1158.0,1164.0,1170.0,1176.0,1182.0,1188.0,1194.0,1200.0,1206.0,1212.0,1218.0,1224.0,1230.0,1236.0,1242.0,1248.0,1254.0,1260.0,1266.0,1272.0,1278.0,1284.0,1290.0,1296.0,1302.0,1308.0,1314.0,1320.0,1326.0,1332.0,1338.0,1344.0,1350.0,1356.0,1362.0,1368.0,1374.0,1380.0,1386.0,1392.0,1398.0,1404.0,1410.0,1416.0,1422.0,1428.0,1434.0,1440.0,1446.0,1452.0,1458.0,1464.0,1470.0,1476.0,1482.0,1488.0,1494.0,1500.0,1506.0,1512.0,1518.0,1524.0,1530.0,1536.0,1542.0,1548.0,1554.0,1560.0,1566.0,1572.0,1578.0,1584.0,1590.0,1596.0,1602.0,1608.0,1614.0,1620.0,1626.0,1632.0,1638.0,1644.0,1650.0,1656.0,1662.0,1668.0,1674.0,1680.0,1686.0,1692.0,1698.0,1704.0,1710.0,1716.0,1722.0,1728.0,1734.0,1740.0,1746.0,1752.0,1758.0,1764.0,1770.0,1776.0,1782.0,1788.0,1794.0,1800.0,1806.0,1812.0,1818.0,1824.0,1830.0,1836.0,1842.0,1848.0,1854.0,1860.0,1866.0,1872.0,1878.0,1884.0,1890.0,1896.0,1902.0,1908.0,1914.0,1920.0,1926.0,1932.0,1938.0,1944.0,1950.0,1956.0,1962.0,1968.0,1974.0,1980.0,1986.0,1992.0,1998.0,2004.0,2010.0,2016.0,2022.0,2028.0,2034.0,2040.0,2046.0,2052.0,2058.0,2064.0,2070.0,2076.0,2082.0,2088.0,2094.0,2100.0,2106.0,2112.0,2118.0,2124.0,2130.0,2136.0,2142.0,2148.0,2154.0,2160.0,2166.0,2172.0,2178.0,2184.0,2190.0,2196.0],"rail_psi":[76.38,76.7,77.0,77.28,77.55,77.81,78.06,78.29,78.5,78.71,78.89,79.07,79.22,79.37,79.5,79.61,79.71,79.8,79.87,79.92,76.35,76.66,76.97,77.25,77.53,77.79,78.03,78.26,78.48,78.68,78.87,79.05,79.21,79.35,79.48,79.6,79.7,79.79,79.86,79.92,76.35,76.66,76.96,77.25,77.52,77.78,78.03,78.26,78.48,78.68,78.87,79.05,79.21,79.35,79.48,79.6,79.7,79.79,79.86,79.92,76.35,76.66,76.96,77.25,77.52,77.78,78.03,78.26,78.48,78.68,78.87,79.05,79.21,79.35,79.48,79.6,79.7,79.79,79.86,79.92,76.35,76.66,76.96,77.25,77.52,77.78,78.03,78.26,78.48,78.68,78.87,79.05,79.21,79.35,79.48,79.6,79.7,79.79,79.86,79.92,79.96,76.64,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.2,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,76.63,76.94,77.23,77.5,77.76,78.01,78.24,78.46,78.67,78.86,79.03,79.19,79.34,79.47,79.59,79.69,79.78,79.86,79.91,79.96,79.99,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0],"gun_mps":[46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4,46.4]},"summary":{"reg_psi":80,"dwell_ms":10,"v_mps":46.6,"v_fps":153,"energy_j":0.48,"gas_mg_per_shot":28.4,"gas_mg_at_30ms":104.9,"shots_per_9oz":8073,"leak_pct":5.2,"exit_ms":8.05,"rail_droop_psi":3.7,"ball":"3/16 in (4.76 mm) chrome steel ball, 0.444 g","bore_mm":4.844,"system_volume_cc":60.2}}</script>
 </body>
 </html>

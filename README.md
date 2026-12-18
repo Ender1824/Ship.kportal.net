@@ -15,3 +15,9 @@ Scroll-driven 3D explode of the 1:45 USS Constitution RC broadside model, follow
 The Content-Security-Policy allows the inline import map by its sha256 hash. If you edit the import map, recompute the hash.
 
 Test locally: `python3 -m http.server 8000`, then open http://localhost:8000.
+
+## Optional media
+
+`assets/media.json` lists optional files (battle.mp4, gun-section.jpg, plumbing.jpg, firing-cycle.mp4). Upload the file to `assets/`, then set its entry to `true`. Until then, its slot stays hidden and the page makes no request for it, so there are no 404s.
+
+`assets/data/gun.json` drives the "Inside a shot" charts. A copy is embedded in `index.html` (`#gunFallback`) for when the fetch fails; re-embed it if the data changes.
