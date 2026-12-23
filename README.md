@@ -8,6 +8,7 @@ Scroll-driven 3D explode of the 1:45 USS Constitution RC broadside model, follow
 | `app.js` | three.js scene: loads `assets/ship.glb`, moves each `GRP_*` part along its explode path as you scroll, and positions the labels |
 | `styles.css` | Styling |
 | `assets/ship.glb` | Exported from Blender by `export_web.py` in the model project (one joined mesh per exploding group) |
+| `assets/option-*.jpg` | Cutaways and hull fit for the three gun designs in the `#options` section, cropped from `cannon-redesign/` in the model project. Nothing regenerates them automatically |
 | `assets/battle.mp4` | Video rendered from the buoyancy/handling simulation |
 | `vendor/three/` | three.js r187 (MIT), loaded locally so the page needs nothing from other sites |
 | `CNAME`, `.nojekyll` | GitHub Pages custom domain settings |

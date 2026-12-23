@@ -540,7 +540,7 @@ mediaPromise.then((have) => {
 /* ---------------------------------------------------------- lightbox */
 {
   const dlg = $('#lightbox'), img = $('#lbImg'), cap = $('#lbCap');
-  const items = $$('#gallery figure');
+  const items = $$('#options .opt-fig, #gallery figure');
   let idx = 0;
   const open = (i) => {
     idx = (i + items.length) % items.length;

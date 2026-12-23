@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UIiVg22PC4ABTdJ22WSTrliOLGvfsog+qnGKL+MGxbk='; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>USS Constitution 1:45 · An RC broadside frigate, taken apart</title>
-<meta name="description" content="A 1:45 radio-controlled USS Constitution with thirty self-reloading CO2 guns, hidden twin propellers and a simulated hull. Scroll to take it apart, then watch it fight.">
+<meta name="description" content="A digital design study of a 1:45 radio-controlled USS Constitution with thirty small air-powered guns and hidden propellers. Take it apart, then compare three gun designs.">
 <meta name="theme-color" content="#07131c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://ship.kportal.net/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ship.kportal.net/">
 <meta property="og:title" content="USS Constitution 1:45 · An RC broadside frigate, taken apart">
-<meta property="og:description" content="Thirty self-reloading CO2 guns, hidden propellers and a simulated hull. Scroll to take it apart.">
+<meta property="og:description" content="A digital design study. Scroll to take the ship apart, then compare three designs for its thirty working guns.">
 <meta property="og:image" content="https://ship.kportal.net/assets/battle.jpg">
 <meta property="og:image:alt" content="The 1:45 USS Constitution model under way, firing a broadside">
 <meta name="twitter:card" content="summary_large_image">
@@ -54,6 +54,7 @@
   <ul>
     <li><a href="#scrolly">Anatomy</a></li>
     <li><a href="#engineering">Engineering</a></li>
+    <li><a href="#options">New guns</a></li>
     <li><a href="#trials">Sea trials</a></li>
     <li><a href="#numbers">Numbers</a></li>
     <li><a href="#renders">Renders</a></li>
@@ -72,13 +73,13 @@
 
 <header class="hero" id="top">
   <div class="hero-inner">
-    <p class="eyebrow reveal">Old Ironsides · 1797 · rebuilt at 1:45</p>
+    <p class="eyebrow reveal">Old Ironsides · 1797 · design study</p>
     <h1 class="reveal"><span>USS</span> Constitution</h1>
-    <p class="lede reveal">A 1.4-metre radio-controlled frigate that fights for real: thirty self-reloading CO2 guns, twin propellers hidden under the counter, and a hydrostatic simulation behind every roll.</p>
+    <p class="lede reveal">A design for a 1.4-metre radio-controlled frigate with thirty small working guns and twin propellers hidden under the counter. She exists only on screen so far: modelled in 3D and simulated, with nothing built yet.</p>
     <dl class="hero-specs reveal">
       <div><dt>Length</dt><dd>1.40 m</dd></div>
       <div><dt>Displacement</dt><dd>24.5 kg</dd></div>
-      <div><dt>Live guns</dt><dd>30</dd></div>
+      <div><dt>Working guns</dt><dd>30</dd></div>
       <div><dt>Top speed</dt><dd>0.81 m/s</dd></div>
     </dl>
   </div>
@@ -90,7 +91,7 @@
   <article class="chapter" id="ch0" data-step="0">
     <p class="ch-num">01</p>
     <h2>The whole ship</h2>
-    <p>Built at 1:45 she is 1.40 m from billet head to taffrail, 0.295 m in the beam and about two metres over the spars. She displaces 24.5 kg, the real ship's 2,200 tons scaled by the cube of the ratio.</p>
+    <p>At 1:45 she would be 1.40 m from billet head to taffrail, 0.295 m in the beam and about two metres over the spars. She would displace 24.5 kg, the real ship's 2,200 tons scaled by the cube of the ratio.</p>
     <ul class="ch-facts"><li><b>1.40 m</b> hull</li><li><b>2.0 m</b> over spars</li><li><b>~900</b> copper plates</li></ul>
   </article>
   <article class="chapter" id="ch1" data-step="1">
@@ -114,7 +115,7 @@
   <article class="chapter" id="ch4" data-step="4">
     <p class="ch-num">05</p>
     <h2>Thirty self-reloading guns</h2>
-    <p>Behind each scale barrel a brass liner bends down to a <em>drop chamber</em>. A 10 ms pulse of regulated CO2 fires a 3/16 in steel ball, then the next one falls from a twelve-round gravity magazine. An ESP32 fires single guns or a rippled broadside from the transmitter.</p>
+    <p>Behind each scale barrel a brass liner bends down to a <em>drop chamber</em>. A 10 ms pulse of regulated CO2 fires a 3/16 in steel ball, then the next one falls from a twelve-round gravity magazine. An ESP32 fires single guns or a rippled broadside from the transmitter. This is the first gun design, and <a href="#options">three replacements</a> are being compared.</p>
     <ul class="ch-facts"><li><b>10 ms</b> valve pulse</li><li><b>120 ms</b> ripple</li><li><b>360</b> rounds aboard</li></ul>
   </article>
   <article class="chapter" id="ch5" data-step="5">
@@ -130,8 +131,9 @@
   <div class="wrap">
     <header class="sec-head eng-head">
       <p class="eyebrow">Engineering</p>
-      <h2 id="eng-h">How the guns work</h2>
-      <p class="sec-lede">Each of the thirty live guns is a sealed pneumatic module: a brass liner, an aluminium drop chamber, a gravity magazine and a 12 V solenoid. One regulated CO2 system feeds them all through two brass rails under the gun deck.</p>
+      <h2 id="eng-h">The first gun design</h2>
+      <p class="sec-lede">Each of the thirty guns is its own module: a brass liner, an aluminium drop chamber, a gravity magazine and a 12 V solenoid. One regulated CO2 system feeds them all through two brass rails under the gun deck.</p>
+      <p class="superseded" role="note"><b>This design is being replaced.</b> A later check found that it does not fit the narrow ends of the hull and that firing could push the spare balls back up their tube. Its drawings and simulated figures stay here for comparison. <a href="#options">See the three new designs</a></p>
       <ol class="eng-toc">
         <li><a href="#anatomy"><span>A</span>Anatomy of a gun</a></li>
         <li><a href="#cycle"><span>B</span>Firing cycle</a></li>
@@ -417,6 +419,79 @@
   </div>
 </section>
 
+<section class="options" id="options" aria-labelledby="opt-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Redesign</p>
+      <h2 id="opt-h">Choosing a new gun</h2>
+      <p class="sec-lede">Three designs are competing to replace the first gun. All three have a straight barrel, fit every gun port, and shut off the spare balls before any air reaches the shot. B is the current recommendation, and no final choice has been made.</p>
+    </header>
+
+    <div class="why">
+      <div><h3>It did not fit</h3><p>Each first-design gun reaches 131 mm in from the side of the hull. At six of the fifteen gun positions on each side, there are only 99 to 130 mm to the centreline, so the port and starboard guns would collide.</p></div>
+      <div><h3>The feed was open</h3><p>Nothing closed the ball tube during a shot. By calculation, the pressure would push on the spare balls with about 6.5 newtons, over a hundred times their weight, and could blow them back up the tube.</p></div>
+    </div>
+
+    <article class="opt opt-pick" aria-labelledby="opt-b">
+      <header><span class="opt-tag">Recommended</span><h3 id="opt-b"><span class="part-letter">B</span>Dosed chamber</h3>
+      <p>Each gun holds one small, measured dose of compressed air. A sliding bolt shuts the feed, then releases the dose behind the ball.</p></header>
+      <figure class="opt-fig"><a href="assets/option-b.jpg"><img width="1240" height="640" src="assets/option-b.jpg" alt="Cutaway of design B: a straight brass barrel with the breech, bolt and pilot valve directly behind it, reaching 83.3 mm in from the hull" loading="lazy" decoding="async"></a><figcaption>Design B, cut down the middle. Everything sits within 83.3 mm of the hull side.</figcaption></figure>
+      <ol class="opt-steps">
+        <li><b>Ready.</b> A ball rolls into the breech and a small magnet holds it. The chamber around the bolt fills with air.</li>
+        <li><b>Close.</b> A small electric valve sends air behind the hollow bolt. The bolt slides forward and covers the feed hole.</li>
+        <li><b>Fire.</b> Half a millimetre further on, ports in the bolt open and the dose drives the ball out.</li>
+        <li><b>Reset.</b> The valve vents, a spring pulls the bolt back, and the next ball rolls in.</li>
+      </ol>
+      <div class="opt-pair">
+        <figure class="opt-fig"><a href="assets/option-b-rest.jpg"><img width="620" height="440" src="assets/option-b-rest.jpg" alt="Close-up of the breech at rest: the bolt is back, a ball sits in the breech and the air dose is sealed in its chamber" loading="lazy" decoding="async"></a><figcaption>At rest: feed open, air held back</figcaption></figure>
+        <figure class="opt-fig"><a href="assets/option-b-fired.jpg"><img width="620" height="440" src="assets/option-b-fired.jpg" alt="Close-up of the breech when fired: the bolt has moved forward, covering the feed and letting the dose through to the ball" loading="lazy" decoding="async"></a><figcaption>Fired: feed covered, air released</figcaption></figure>
+      </div>
+      <p class="opt-note">Losing air pressure or power does not fire a loaded gun, because the bolt only moves when air is added behind it. A valve stuck open fires one ball at most. A false electrical command would still fire one, so the arming switch and air shut-off stay.</p>
+    </article>
+
+    <div class="opt-others">
+      <article class="opt" aria-labelledby="opt-a">
+        <header><h3 id="opt-a"><span class="part-letter">A</span>Straight breech</h3></header>
+        <figure class="opt-fig"><a href="assets/option-a.jpg"><img width="1920" height="1080" src="assets/option-a.jpg" alt="Cutaway of design A: a straight barrel, a sliding nozzle behind it, a vertical spring magazine and a valve below the gun deck" loading="lazy" decoding="async"></a><figcaption>Design A, ready to fire</figcaption></figure>
+        <p>A sliding nozzle does the same job as B&rsquo;s bolt. A spring pushes the balls up from below, so feeding does not depend on the ship being level. It has about twice as many custom parts per gun, which makes it the fallback.</p>
+      </article>
+      <article class="opt" aria-labelledby="opt-c">
+        <header><h3 id="opt-c"><span class="part-letter">C</span>Shared valves</h3></header>
+        <figure class="opt-fig"><a href="assets/option-c.jpg"><img width="1920" height="1080" src="assets/option-c.jpg" alt="Cutaway of design C: a straight barrel fed by a sliding bar, with a servo and a shared air passage" loading="lazy" decoding="async"></a><figcaption>Design C, one gun of a group of five</figcaption></figure>
+        <p>Guns come in groups of five. A servo slides a bar that loads and lines up one gun at a time, so seven valves replace thirty. It is over the weight limit, and one jam silences five guns. Moving the bar while a valve is stuck open could also fire up to four more shots.</p>
+      </article>
+    </div>
+
+    <h3 class="opt-h3" id="opt-cmp">Side by side</h3>
+    <div class="opt-table" role="region" aria-labelledby="opt-cmp" tabindex="0">
+      <table>
+        <thead><tr><td></td><th scope="col" class="pick">B</th><th scope="col">A</th><th scope="col">C</th><th scope="col">First design</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Reach in from the hull</th><td class="pick">83.3 mm</td><td>83.7 mm</td><td>82.5 mm</td><td>131 mm</td></tr>
+          <tr><th scope="row">Fits all 30 positions</th><td class="pick">Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">Feed shut during the shot</th><td class="pick">Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">Muzzle energy</th><td class="pick">0.18 J</td><td>0.24 J</td><td>0.21 J</td><td>0.48 J</td></tr>
+          <tr><th scope="row">Rounds per gun</th><td class="pick">11</td><td>11</td><td>14</td><td>12</td></tr>
+          <tr><th scope="row">Valves in the ship</th><td class="pick">30</td><td>30</td><td>7</td><td>30</td></tr>
+          <tr><th scope="row">Custom parts per gun</th><td class="pick">7</td><td>15</td><td>About 5</td><td>Not counted</td></tr>
+          <tr><th scope="row">One jam stops</th><td class="pick">1 gun</td><td>1 gun</td><td>5 guns</td><td>1 gun</td></tr>
+          <tr><th scope="row">System weight, limit 1.9 kg</th><td class="pick">About 1.75 kg</td><td>1.81 kg</td><td>2.02 kg</td><td>Not compared</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="opt-small">All figures are calculated. The first design is shown on CO2 and the new ones on compressed air. Weights leave out the balls and the scale barrels.</p>
+
+    <div class="opt-fit">
+      <figure class="opt-fig"><a href="assets/option-b-fit.jpg"><img width="1920" height="540" src="assets/option-b-fit.jpg" alt="Cross-section of the hull at the narrowest gun position with a design B gun on each side and 30.7 mm of clear space between them" loading="lazy" decoding="async"></a><figcaption>Design B at the narrowest gun position, seen from astern. The two guns clear each other by 30.7 mm.</figcaption></figure>
+    </div>
+
+    <div class="why">
+      <div><h3>Why air instead of CO2</h3><p>A CO2 bottle on its side can pass liquid when the ship pitches, and its pressure climbs on a warm day. Compressed air has no liquid to pass, and its pressure changes far less with temperature. One small tank should hold enough for well over a full load of balls.</p></div>
+      <div><h3>What still needs proving</h3><p>B depends on tiny seals sliding freely. If they drag more than expected, the bolt may not return after a shot. The next step for any choice is to build one gun and test it on the bench before making thirty.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="trials" id="trials" aria-labelledby="trials-h">
   <div class="wrap">
     <header class="sec-head">
@@ -460,7 +535,7 @@
       <div><dt>Top speed</dt><dd><span class="count" data-to="0.81" data-dec="2">0.81</span><small>m/s · 10.6 kn scale</small></dd></div>
       <div><dt>Turning radius</dt><dd><span class="count" data-to="2.3" data-dec="1">2.3</span><small>m</small></dd></div>
       <div><dt>Heel, full broadside</dt><dd><span class="count" data-to="0.64" data-dec="2">0.64</span><small>°</small></dd></div>
-      <div><dt>Rounds aboard</dt><dd><span class="count" data-to="360">360</span><small>30 guns × 12 rounds, 3/16 in steel ball</small></dd></div>
+      <div><dt>Rounds aboard</dt><dd><span class="count" data-to="360">360</span><small>first gun design: 30 guns × 12, 3/16 in steel ball</small></dd></div>
     </dl>
 
     <div class="charts">
@@ -501,7 +576,7 @@
       <figure><a href="assets/layout.jpg"><img width="1920" height="1080" src="assets/layout.jpg" alt="Top-down layout of gas lines, manifold rails and electronics" loading="lazy" decoding="async"></a><figcaption><b>VIII.</b> Gas and fire-control layout</figcaption></figure>
       <figure><a href="assets/stern.jpg"><img width="1920" height="1080" src="assets/stern.jpg" alt="Underwater view of the stern with the hidden propellers and rudder" loading="lazy" decoding="async"></a><figcaption><b>IX.</b> Hidden propellers under the counter</figcaption></figure>
       <figure><a href="assets/stern-chase.jpg"><img width="1920" height="1080" src="assets/stern-chase.jpg" alt="Heeling through a turn in the stern chase" loading="lazy" decoding="async"></a><figcaption><b>X.</b> Stern chase, heeling in the turn</figcaption></figure>
-      <figure class="g-wide"><a href="assets/pond-wide.jpg"><img width="1920" height="1080" src="assets/pond-wide.jpg" alt="Both ships on the pond from high and wide" loading="lazy" decoding="async"></a><figcaption><b>XI.</b> The pond, from above</figcaption></figure>
+      <figure class="g-wide"><a href="assets/pond-wide.jpg"><img width="1920" height="1080" src="assets/pond-wide.jpg" alt="The ship on the pond, seen from high above" loading="lazy" decoding="async"></a><figcaption><b>XI.</b> The pond, from above</figcaption></figure>
       <figure class="g-wide"><a href="assets/profile.jpg"><img width="1920" height="1200" src="assets/profile.jpg" alt="Side elevation of the ship with a scale bar" loading="lazy" decoding="async"></a><figcaption><b>XII.</b> Profile with scale bar</figcaption></figure>
     </div>
   </div>
@@ -511,7 +586,7 @@
 <footer class="footer">
   <div class="wrap">
     <p class="footer-title">USS Constitution <em>1:45</em></p>
-    <p>A design study: modelled, simulated and rendered in Blender, presented with three.js. Steel-ball guns can injure. Wear eye protection, never aim at people or animals, and follow your local rules.</p>
+    <p>A digital design study: modelled, simulated and rendered in Blender, presented with three.js. Nothing has been built or test-fired, and every performance figure is calculated. Steel-ball guns can injure. Wear eye protection, never aim at people or animals, and follow your local rules.</p>
     <p class="footer-small">Type set in Cormorant Garamond, Inter and JetBrains Mono under the SIL Open Font License. 3D by three.js (MIT).</p>
   </div>
 </footer>
