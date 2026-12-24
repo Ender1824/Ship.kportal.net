@@ -545,9 +545,12 @@ mediaPromise.then((have) => {
   const open = (i) => {
     idx = (i + items.length) % items.length;
     const a = items[idx].querySelector('a'), im = items[idx].querySelector('img');
-    img.src = a.getAttribute('href');
+    // Small screens get the numbered picture, with its part names in the caption.
+    const small = items[idx].querySelector('source'), phone = small && matchMedia(small.media).matches;
+    img.src = phone ? small.getAttribute('srcset') : a.getAttribute('href');
     img.alt = im.alt;
-    cap.textContent = items[idx].querySelector('figcaption').textContent;
+    const key = phone ? [...items[idx].querySelectorAll('.opt-key li')].map((li, n) => `${n + 1} ${li.textContent}`) : [];
+    cap.textContent = [items[idx].querySelector('figcaption').textContent, ...key].join(' · ');
     if (!dlg.open) dlg.showModal();
   };
   if (dlg.showModal) {
