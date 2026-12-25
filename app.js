@@ -249,8 +249,8 @@ new GLTFLoader().load('assets/ship.glb', (gltf) => {
   ready();
   requestAnimationFrame(tick);
 }, (e) => {
-  if (!e.total) return;
-  const k = e.loaded / e.total;
+  // e.total is the compressed size but e.loaded counts unpacked bytes, so use the real file size
+  const k = Math.min(1, e.loaded / 7619296);
   loadpct.textContent = Math.round(k * 100);
   loadbar.style.transform = `scaleX(${k})`;
 }, (err) => { console.error(err); fail('The 3D model could not be loaded'); });
